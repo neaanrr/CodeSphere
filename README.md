@@ -1,70 +1,221 @@
-# Getting Started with Create React App
+# CodeSphere — Pattern Coding Platform
 
-This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
+A modern coding platform for students to practice pattern-based programming challenges. Features instant grading, real-time feedback, admin-managed questions, and scheduled assessments.
 
-## Available Scripts
+## Features
 
-In the project directory, you can run:
+- **Instant Challenges** — Practice pattern problems with immediate grading
+- **Scheduled Assessments** — Timed exams set by instructors
+- **Multi-language Support** — JavaScript, Python, and Java
+- **Admin Panel** — Add/manage questions, view all submissions, monitor students
+- **Role-based Access** — Separate student and admin interfaces
+- **JWT Authentication** — Secure login & registration
+- **Dark Theme UI** — Premium, modern interface
 
-### `npm start`
+---
 
-Runs the app in the development mode.\
-Open [http://localhost:3000](http://localhost:3000) to view it in your browser.
+## Prerequisites
 
-The page will reload when you make changes.\
-You may also see any lint errors in the console.
+- **Node.js** v18+ and npm
+- **MySQL** 8.0+ (local or managed)
 
-### `npm test`
+---
 
-Launches the test runner in the interactive watch mode.\
-See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
+## Quick Start (Development)
 
-### `npm run build`
+### 1. Clone & install
 
-Builds the app for production to the `build` folder.\
-It correctly bundles React in production mode and optimizes the build for the best performance.
+```bash
+git clone <your-repo-url>
+cd coding-platform
 
-The build is minified and the filenames include the hashes.\
-Your app is ready to be deployed!
+# Install frontend dependencies
+npm install
 
-See the section about [deployment](https://facebook.github.io/create-react-app/docs/deployment) for more information.
+# Install backend dependencies
+cd coding-platform-backend
+npm install
+cd ..
+```
 
-### `npm run eject`
+### 2. Set up MySQL
 
-**Note: this is a one-way operation. Once you `eject`, you can't go back!**
+Create the database:
 
-If you aren't satisfied with the build tool and configuration choices, you can `eject` at any time. This command will remove the single build dependency from your project.
+```bash
+cd coding-platform-backend
+node init-db.js
+cd ..
+```
 
-Instead, it will copy all the configuration files and the transitive dependencies (webpack, Babel, ESLint, etc) right into your project so you have full control over them. All of the commands except `eject` will still work, but they will point to the copied scripts so you can tweak them. At this point you're on your own.
+This creates the `codesphere_db` database, tables, and seeds a default admin account:
+- **Email:** `admin@codesphere.com`
+- **Password:** `admin@123`
 
-You don't have to ever use `eject`. The curated feature set is suitable for small and middle deployments, and you shouldn't feel obligated to use this feature. However we understand that this tool wouldn't be useful if you couldn't customize it when you are ready for it.
+### 3. Configure environment
 
-## Learn More
+Edit `coding-platform-backend/.env`:
 
-You can learn more in the [Create React App documentation](https://facebook.github.io/create-react-app/docs/getting-started).
+```env
+DB_HOST=localhost
+DB_PORT=3306
+DB_USER=root
+DB_PASSWORD=your_mysql_password
+DB_NAME=codesphere_db
+JWT_SECRET=change_this_to_a_long_random_string
+PORT=5000
+```
 
-To learn React, check out the [React documentation](https://reactjs.org/).
+Edit `.env` (root):
 
-### Code Splitting
+```env
+REACT_APP_API_URL=http://localhost:5000
+```
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/code-splitting](https://facebook.github.io/create-react-app/docs/code-splitting)
+### 4. Run (development)
 
-### Analyzing the Bundle Size
+In **two terminals**:
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size](https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size)
+```bash
+# Terminal 1 — Backend
+cd coding-platform-backend
+npm run dev
 
-### Making a Progressive Web App
+# Terminal 2 — Frontend
+npm start
+```
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app](https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app)
+Frontend runs at `http://localhost:3000`, backend at `http://localhost:5000`.
 
-### Advanced Configuration
+---
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/advanced-configuration](https://facebook.github.io/create-react-app/docs/advanced-configuration)
+## Production Deployment
 
-### Deployment
+### Option A: Single-command deploy
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/deployment](https://facebook.github.io/create-react-app/docs/deployment)
+```bash
+# Build frontend + start backend (serves everything on one port)
+npm run deploy
+```
 
-### `npm run build` fails to minify
+This builds the React app into `./build` and starts the Express server which serves both the API and the static frontend on port 5000.
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify](https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify)
+### Option B: Manual steps
+
+```bash
+# 1. Build frontend
+npm run build
+
+# 2. Start backend (serves the build folder)
+cd coding-platform-backend
+NODE_ENV=production node server.js
+```
+
+### Environment for production
+
+Root `.env`:
+```env
+REACT_APP_API_URL=
+```
+> Leave empty so the frontend makes relative API calls (same-origin).
+
+Backend `.env`:
+```env
+DB_HOST=your-mysql-host
+DB_PORT=3306
+DB_USER=your-db-user
+DB_PASSWORD=your-db-password
+DB_NAME=codesphere_db
+JWT_SECRET=generate_a_64_char_random_string
+PORT=5000
+NODE_ENV=production
+```
+
+---
+
+## Hosting Guides
+
+### Railway / Render
+
+1. Push code to GitHub
+2. Connect the repo to Railway/Render
+3. Set the **build command**: `npm install && npm run build && cd coding-platform-backend && npm install`
+4. Set the **start command**: `cd coding-platform-backend && node server.js`
+5. Add all environment variables from `coding-platform-backend/.env.example`
+6. Add a MySQL add-on and set `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD`, `DB_NAME`
+
+### VPS (Ubuntu)
+
+```bash
+# Install Node.js, npm, MySQL
+sudo apt update && sudo apt install -y nodejs npm mysql-server
+
+# Clone and build
+git clone <repo> && cd coding-platform
+npm install && npm run build
+cd coding-platform-backend && npm install
+
+# Set up MySQL
+mysql -u root -e "CREATE DATABASE codesphere_db"
+node init-db.js
+
+# Configure .env files, then start with PM2
+npm install -g pm2
+pm2 start server.js --name codesphere
+pm2 save && pm2 startup
+```
+
+---
+
+## Project Structure
+
+```
+coding-platform/
+├── public/                  # Static assets
+├── src/                     # React frontend
+│   ├── pages/
+│   │   ├── AdminPanel.js    # Admin dashboard, questions, submissions
+│   │   ├── InstantTest.js   # Instant challenge code editor
+│   │   ├── ScheduledTest.js # Scheduled assessment code editor
+│   │   ├── ResultsDashboard.js
+│   │   ├── LandingPage.js
+│   │   ├── LoginPage.js
+│   │   ├── RegisterPage.js
+│   │   └── TestPage.js      # Mode selection (instant / scheduled)
+│   ├── App.js               # Routes & navbar
+│   ├── AuthContext.js        # JWT auth state management
+│   ├── ProtectedRoute.js    # Route guards
+│   └── index.css            # Design system
+├── coding-platform-backend/
+│   ├── server.js            # Express API + SPA server
+│   ├── db.js                # MySQL connection + schema
+│   ├── init-db.js           # One-time DB setup script
+│   └── .env                 # Backend secrets
+├── .env                     # Frontend env vars
+└── package.json
+```
+
+---
+
+## API Endpoints
+
+| Method | Path | Auth | Description |
+|--------|------|------|-------------|
+| POST | `/api/auth/register` | — | Register student |
+| POST | `/api/auth/login` | — | Login |
+| GET | `/api/auth/me` | JWT | Current user |
+| GET | `/api/questions?section=instant` | JWT | List questions (filterable) |
+| POST | `/api/questions` | Admin | Create question |
+| PUT | `/api/questions/:id` | Admin | Update question |
+| DELETE | `/api/questions/:id` | Admin | Delete question |
+| POST | `/api/submit` | JWT | Submit code |
+| GET | `/api/results` | JWT | User's submissions |
+| GET | `/api/admin/submissions` | Admin | All submissions |
+| GET | `/api/admin/students` | Admin | All students |
+| GET | `/api/health` | — | Health check |
+
+---
+
+## License
+
+ISC
